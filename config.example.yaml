@@ -1,0 +1,8 @@
+providers:
+    gitlab:
+        token: ${GITLAB_TOKEN}
+        url: https://gitlab.com
+templates:
+    example:
+        provider: local
+        path: example-template
