@@ -2,6 +2,10 @@
 
 Remaker is a CLI tool designed to create services and applications based on templates. It simplifies the process of bootstrapping new projects by providing a structured way to define, customize, and generate project templates.
 
+## Docs
+
+https://remakerkit.github.io/#/
+
 ## Features
 
 - **Template-based project generation**: Create new projects from predefined templates
