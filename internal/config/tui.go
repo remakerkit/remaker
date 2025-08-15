@@ -1,6 +1,6 @@
 package config
 
-import "github.com/lbernardo/remaker/internal/tui"
+import "github.com/remakerkit/remaker/internal/tui"
 
 func (c *Config) GetTemplatesTui() (string, error) {
 	items := []tui.SelectItem{}

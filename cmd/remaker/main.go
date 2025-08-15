@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/lbernardo/remaker/internal/cli"
-	"github.com/lbernardo/remaker/internal/tui"
+	"github.com/remakerkit/remaker/internal/cli"
+	"github.com/remakerkit/remaker/internal/tui"
 )
 
 func main() {

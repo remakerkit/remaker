@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"github.com/lbernardo/remaker/internal/cli/templates"
 	"github.com/spf13/cobra"
 )
 
@@ -11,8 +10,7 @@ func RootCmd() *cobra.Command {
 		Short: "Create services/projects based on templates",
 	}
 	cm.AddCommand(
-		initCmd(),
-		templates.TemplatesRootCmd(),
+		registerCmd(),
 		createcCmd(),
 	)
 	return cm

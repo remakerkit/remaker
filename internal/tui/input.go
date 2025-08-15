@@ -85,5 +85,6 @@ func NewInput(opt InputOptions) (string, error) {
 	if ipm.input == "" {
 		return ipm.defaultValue, nil
 	}
+
 	return ipm.input, nil
 }

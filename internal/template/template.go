@@ -8,80 +8,62 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+const TemplateDefinitionFile = "remaker.template.yaml"
+
 type TemplateObj struct {
-	Name       string               `yaml:"name"`
-	Parameters map[string]ParamType `yaml:"parameters"`
-}
-
-type ParamType interface {
-	GetTitle() string
-	GetType() string
-	IsRequired() bool
-	Render() (string, error)
-}
-
-type DefaultParam struct {
-	Type     string `yaml:"type"`
-	Required bool   `yaml:"required"`
-	Title    string `yaml:"title"`
+	Name       string      `yaml:"name"`
+	Parameters []ParamType `yaml:"parameters"`
+	Register   *Register   `yaml:"register,omitempty"`
 }
 
 func (t *TemplateObj) UnmarshalYAML(value *yaml.Node) error {
 	var aux struct {
-		Name       string               `yaml:"name"`
-		Parameters map[string]yaml.Node `yaml:"parameters"`
+		Name       string      `yaml:"name"`
+		Parameters []yaml.Node `yaml:"parameters"`
+		Register   *Register   `yaml:"register"`
 	}
 	if err := value.Decode(&aux); err != nil {
-		return err
+		return fmt.Errorf("failed to decode aux: %v", err)
 	}
 	t.Name = aux.Name
-	t.Parameters = make(map[string]ParamType)
+	t.Parameters = []ParamType{}
+	t.Register = aux.Register
 
-	for key, node := range aux.Parameters {
+	for _, node := range aux.Parameters {
 
-		var typeField struct {
+		var field struct {
 			Type string `yaml:"type"`
+			Name string `yaml:"name"`
 		}
-		if err := node.Decode(&typeField); err != nil {
-			return err
+		if err := node.Decode(&field); err != nil {
+			return fmt.Errorf("failed to decode typefield: %v", err)
 		}
-
-		switch typeField.Type {
-		case "string":
-			var sp StringParam
-			if err := node.Decode(&sp); err != nil {
-				return err
-			}
-			t.Parameters[key] = &sp
-		case "select":
-			var sp SelectParam
-			if err := node.Decode(&sp); err != nil {
-				return err
-			}
-			t.Parameters[key] = &sp
-		case "checkbox":
-			var sp CheckParam
-			if err := node.Decode(&sp); err != nil {
-				return err
-			}
-			t.Parameters[key] = &sp
-		default:
-			return fmt.Errorf("type %q undefined in param %q", typeField.Type, key)
+		factory, ok := registerParams[field.Type]
+		if !ok {
+			return fmt.Errorf("type %q undefined in param %q", field.Type, field.Name)
 		}
+		var obj = factory()
+		if err := node.Decode(obj); err != nil {
+			return fmt.Errorf("failed in decode: %v", err)
+		}
+		t.Parameters = append(t.Parameters, obj)
 	}
 	return nil
 }
 
 // ReadTemplate read the template file based on origin template
-func ReadTemplate(origin string) (*TemplateObj, error) {
-	remakerTemplateContent, err := os.ReadFile(path.Join(origin, ".remaker.yaml"))
+func ReadTemplate(origin string) (*TemplateObj, []byte, error) {
+	remakerTemplateContent, err := os.ReadFile(path.Join(origin, TemplateDefinitionFile))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	return ReadTemplateByContent(remakerTemplateContent)
+}
+
+func ReadTemplateByContent(remakerTemplateContent []byte) (*TemplateObj, []byte, error) {
 	var tpl TemplateObj
 	if err := yaml.Unmarshal(remakerTemplateContent, &tpl); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return &tpl, nil
-
+	return &tpl, remakerTemplateContent, nil
 }

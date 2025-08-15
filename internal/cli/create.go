@@ -1,12 +1,13 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 
-	"github.com/lbernardo/remaker/internal/config"
-	"github.com/lbernardo/remaker/internal/providers"
-	"github.com/lbernardo/remaker/internal/template"
-	"github.com/lbernardo/remaker/internal/tui"
+	"github.com/remakerkit/remaker/internal/actions"
+	"github.com/remakerkit/remaker/internal/config"
+	"github.com/remakerkit/remaker/internal/template"
+	"github.com/remakerkit/remaker/internal/tui"
 	"github.com/spf13/cobra"
 )
 
@@ -47,19 +48,55 @@ func createcCmd() *cobra.Command {
 				return fmt.Errorf("template not found: %v", templateName)
 			}
 
-			providers, ok := providers.ProvidersConfig[templateValue.Provider]
+			provider, ok := config.ProvidersConfig[templateValue.Provider]
 			if !ok {
 				return fmt.Errorf("provider not found: %v", templateValue.Provider)
 			}
 
-			path := providers.GetContentPath(templateValue)
-			tpl, err := template.ReadTemplate(path)
+			src := provider.GetContentPath(templateValue)
+			tpl, templateContentFile, err := template.ReadTemplate(src)
 			if err != nil {
 				return fmt.Errorf("failed to read template: %v", err)
 			}
 
-			values := template.RenderParams(tpl.Parameters)
+			values, err := template.RenderParams(tpl.Parameters)
+			if err != nil {
+				return fmt.Errorf("failed to render params: %v", err)
+			}
 			values["name"] = name
+
+			// generate new template values
+			bf := new(bytes.Buffer)
+			if err := actions.ReplaceValues(templateContentFile, bf, values); err != nil {
+				return fmt.Errorf("failed to read template with new values: %v", err)
+			}
+
+			tpl, _, err = template.ReadTemplateByContent(bf.Bytes())
+			if err != nil {
+				return err
+			}
+
+			// generate files
+			if err := actions.GenerateFiles(name, src, name, values); err != nil {
+				return err
+			}
+
+			// register repo
+			if tpl.Register != nil {
+				registerProvider, ok := config.ProvidersConfig[tpl.Register.Provider]
+				if !ok {
+					return fmt.Errorf("provider %v not found", tpl.Register.Provider)
+				}
+				projectUrl, sshUrl, err := registerProvider.CreateRepository(tpl.Register)
+				if err != nil {
+					return fmt.Errorf("failed to create repository: %v", err)
+				}
+				tui.PrintSuccess("Project created in %v (%v)", projectUrl, sshUrl)
+				if err := registerProvider.PushProject(name, projectUrl, sshUrl, tpl.Register.Branch); err != nil {
+					return err
+				}
+				tui.PrintSuccess("Publish source code", projectUrl)
+			}
 
 			return nil
 		},

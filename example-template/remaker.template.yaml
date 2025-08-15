@@ -1,0 +1,31 @@
+name: example-template
+parameters:
+  - name: gitProvider
+    type: select
+    required: true
+    title: Git Provider
+    options:
+      - title: Gitlab
+        value: gitlab
+      - title: GitHub
+        value: github
+  - name: group
+    type: select
+    title: Group
+    options:
+      - title: root (/)
+        value: "/" # use '/' to create in your root page
+      - title: my-private-repo
+        value: my-private-repo
+  - name: description
+    type: string
+    title: Description
+register:
+  provider: "{% .gitProvider %}"
+  repoGroup: "{% .group %}"
+  repoName: "{% .name %}"
+  visibility: private
+  description: "{% .description %}"
+  branch: main
+  
+  

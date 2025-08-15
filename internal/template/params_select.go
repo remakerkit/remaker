@@ -1,6 +1,6 @@
 package template
 
-import "github.com/lbernardo/remaker/internal/tui"
+import "github.com/remakerkit/remaker/internal/tui"
 
 type SelectParam struct {
 	DefaultParam `yaml:",inline"`
@@ -8,6 +8,7 @@ type SelectParam struct {
 }
 
 func (s SelectParam) GetTitle() string { return s.Title }
+func (s SelectParam) GetName() string  { return s.Name }
 func (s SelectParam) GetType() string  { return s.Type }
 func (s SelectParam) IsRequired() bool { return s.Required }
 func (s SelectParam) Render() (string, error) {

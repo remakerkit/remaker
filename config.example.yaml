@@ -1,8 +1,15 @@
 providers:
     gitlab:
         token: ${GITLAB_TOKEN}
-        url: https://gitlab.com
+    github:
+        token: ${GITHUB_TOKEN}
 templates:
     example:
         provider: local
         path: example-template
+    remote-gitlab:
+        provider: gitlab
+        url: https://gitlab.com/lbernardo/my-template-golang
+    remote-github:
+        provider: github
+        url: https://github.com/lbernardo/my-template-typescript
