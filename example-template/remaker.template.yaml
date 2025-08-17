@@ -20,12 +20,15 @@ parameters:
   - name: description
     type: string
     title: Description
-register:
-  provider: "{% .gitProvider %}"
-  repoGroup: "{% .group %}"
-  repoName: "{% .name %}"
-  visibility: private
-  description: "{% .description %}"
-  branch: main
+  - name: isDeveloper
+    type: boolean
+    title: are you developer?
+# register:
+#   provider: "{% .gitProvider %}"
+#   repoGroup: "{% .group %}"
+#   repoName: "{% .name %}"
+#   visibility: private
+#   description: "{% .description %}"
+#   branch: main
   
   

@@ -1,6 +1,8 @@
 package template
 
-import "github.com/remakerkit/remaker/internal/tui"
+import (
+	"github.com/charmbracelet/huh"
+)
 
 type StringParam struct {
 	DefaultParam `yaml:",inline"`
@@ -12,11 +14,6 @@ func (s StringParam) GetName() string  { return s.Name }
 func (s StringParam) GetType() string  { return s.Type }
 func (s StringParam) IsRequired() bool { return s.Required }
 
-func (s StringParam) Render() (string, error) {
-	result, err := tui.NewInput(tui.InputOptions{
-		Message:     s.GetTitle(),
-		Placeholder: s.Default,
-		Default:     s.Default,
-	})
-	return result, err
+func (s StringParam) Render(key string) huh.Field {
+	return huh.NewText().Title(s.GetTitle()).Placeholder(s.Default).Key(key)
 }

@@ -1,11 +1,13 @@
 package template
 
+import "github.com/charmbracelet/huh"
+
 type ParamType interface {
 	GetName() string
 	GetTitle() string
 	GetType() string
 	IsRequired() bool
-	Render() (string, error)
+	Render(key string) huh.Field
 }
 
 type DefaultParam struct {
@@ -21,14 +23,23 @@ var registerParams = map[string]func() ParamType{
 	"boolean": func() ParamType { return &BooleanParam{} },
 }
 
-func RenderParams(params []ParamType) (map[string]string, error) {
-	var response = map[string]string{}
+func RenderParams(params []ParamType) (map[string]any, error) {
+	var response = map[string]any{}
+	var fields = []huh.Field{}
 	for _, v := range params {
-		result, err := v.Render()
-		if err != nil {
-			return nil, err
-		}
-		response[v.GetName()] = result
+		field := v.Render(v.GetName())
+		fields = append(fields, field)
+	}
+	form := huh.NewForm(
+		huh.NewGroup(
+			fields...,
+		),
+	)
+	if err := form.Run(); err != nil {
+		return nil, err
+	}
+	for _, v := range params {
+		response[v.GetName()] = form.Get(v.GetName())
 	}
 	return response, nil
 }

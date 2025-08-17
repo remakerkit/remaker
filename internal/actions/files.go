@@ -9,7 +9,7 @@ import (
 	"github.com/remakerkit/remaker/internal/tui"
 )
 
-func GenerateFiles(projectName string, srcPath string, dstPath string, values map[string]string) error {
+func GenerateFiles(projectName string, srcPath string, dstPath string, values map[string]any) error {
 	os.RemoveAll(path.Join(srcPath, ".git"))
 	os.MkdirAll(projectName, 0755)
 	if err := filepath.Walk(srcPath, func(path string, info os.FileInfo, err error) error {

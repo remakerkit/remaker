@@ -7,5 +7,14 @@
 </head>
 <body>
     <h1>Hi! I'm {% .name %}</h1>
+    {% .description %}
+    <hr />
+    {% .gitProvider %}
+    <hr />
+    {%- if .isDeveloper %}
+    Yes I'm developer
+    {%- else %}
+    No I'm not developer
+    {%- end %}
 </body>
 </html>

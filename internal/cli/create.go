@@ -95,7 +95,7 @@ func createcCmd() *cobra.Command {
 				if err := registerProvider.PushProject(name, projectUrl, sshUrl, tpl.Register.Branch); err != nil {
 					return err
 				}
-				tui.PrintSuccess("Publish source code", projectUrl)
+				tui.PrintSuccess("Publish source code %v", projectUrl)
 			}
 
 			return nil
